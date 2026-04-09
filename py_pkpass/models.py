@@ -351,12 +351,16 @@ class Pass(object):
         wwdr_cert = x509.load_pem_x509_certificate(wwdr_data)
         
         # Create and sign the PKCS7 signature
+        options = [
+            pkcs7.PKCS7Options.DetachedSignature,
+            pkcs7.PKCS7Options.Binary,   # otherwise the manifest will be converted to S/MIME
+        ]
         signature = (
             pkcs7.PKCS7SignatureBuilder()
             .set_data(manifest.encode('UTF-8'))
             .add_signer(cert, private_key, hashes.SHA256())
             .add_certificate(wwdr_cert)
-            .sign(serialization.Encoding.DER, [pkcs7.PKCS7Options.DetachedSignature])
+            .sign(serialization.Encoding.DER, options)
         )
         
         return signature
